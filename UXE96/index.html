@@ -1,0 +1,1756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UXE-96 // Forum &amp; Friends</title>
+  <style>
+    :root {
+      --bg-win: #c0c0c0;
+      --bg-paper: #ffffff;
+      --bg-thread: #f4f4f0;
+      --navy: #000080;
+      --teal: #008080;
+      --ink: #111111;
+      --muted: #555555;
+      --bevel-light: #ffffff;
+      --bevel-dark: #808080;
+      --bevel-darker: #404040;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      min-height: 100vh;
+      background-color: var(--teal);
+      background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 0);
+      background-size: 12px 12px;
+      font-family: "Courier New", Courier, monospace;
+      color: var(--ink);
+      font-size: 14px;
+    }
+
+    .desktop-workspace {
+      max-width: 1140px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 110px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 820px) {
+      .desktop-workspace {
+        grid-template-columns: 1fr;
+      }
+
+      .desktop-icons {
+        flex-direction: row !important;
+      }
+    }
+
+    .desktop-icons {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      padding-top: 6px;
+    }
+
+    .desktop-icon {
+      width: 92px;
+      background: transparent;
+      border: 1px dotted transparent;
+      padding: 6px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      color: #ffffff;
+      text-shadow: 1px 1px 1px #000000;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .desktop-icon:hover,
+    .desktop-icon:focus-visible {
+      border: 1px dotted #ffffff;
+      background: rgba(0, 0, 128, 0.35);
+      outline: none;
+    }
+
+    .desktop-icon img {
+      width: 40px;
+      height: 40px;
+      image-rendering: pixelated;
+    }
+
+    .desktop-icon span {
+      font-size: 12px;
+      line-height: 1.2;
+      word-break: break-word;
+    }
+
+    .desktop-shell {
+      width: 100%;
+    }
+
+    .window {
+      background: var(--bg-win);
+      border-top: 2px solid var(--bevel-light);
+      border-left: 2px solid var(--bevel-light);
+      border-right: 2px solid var(--bevel-darker);
+      border-bottom: 2px solid var(--bevel-darker);
+      box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.35);
+      margin-bottom: 14px;
+    }
+
+    .window.hidden {
+      display: none;
+    }
+
+    .title-bar {
+      background: linear-gradient(90deg, var(--navy), #1084d0);
+      color: #ffffff;
+      padding: 4px 8px;
+      font-weight: bold;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      user-select: none;
+    }
+
+    .win-controls {
+      display: flex;
+      gap: 2px;
+    }
+
+    .win-controls button {
+      background: var(--bg-win);
+      color: var(--ink);
+      border-top: 1px solid var(--bevel-light);
+      border-left: 1px solid var(--bevel-light);
+      border-right: 1px solid var(--bevel-darker);
+      border-bottom: 1px solid var(--bevel-darker);
+      padding: 0 5px;
+      font-size: 12px;
+      line-height: 16px;
+    }
+
+    .window-body {
+      padding: 10px;
+    }
+
+    .layout-grid {
+      display: grid;
+      grid-template-columns: 230px 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 720px) {
+      .layout-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel-sunken {
+      background: var(--bg-paper);
+      border-top: 2px solid var(--bevel-dark);
+      border-left: 2px solid var(--bevel-dark);
+      border-right: 2px solid var(--bevel-light);
+      border-bottom: 2px solid var(--bevel-light);
+      padding: 10px;
+    }
+
+    .avatar-box {
+      width: 96px;
+      height: 96px;
+      background: #e5e5e5;
+      border: 2px inset var(--bevel-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-bottom: 10px;
+      border-bottom: 2px solid var(--bevel-dark);
+      padding-bottom: 6px;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      font-size: 13px;
+    }
+
+    button {
+      background: var(--bg-win);
+      color: var(--ink);
+      border-top: 2px solid var(--bevel-light);
+      border-left: 2px solid var(--bevel-light);
+      border-right: 2px solid var(--bevel-darker);
+      border-bottom: 2px solid var(--bevel-darker);
+      padding: 4px 10px;
+      cursor: pointer;
+    }
+
+    button:active {
+      border-top: 2px solid var(--bevel-darker);
+      border-left: 2px solid var(--bevel-darker);
+      border-right: 2px solid var(--bevel-light);
+      border-bottom: 2px solid var(--bevel-light);
+    }
+
+    button.active-tab {
+      background: var(--navy);
+      color: #ffffff;
+      font-weight: bold;
+    }
+
+    button.fav-active {
+      background: #ffd700;
+      font-weight: bold;
+    }
+
+    input, textarea, select {
+      background: var(--bg-paper);
+      border-top: 2px solid var(--bevel-dark);
+      border-left: 2px solid var(--bevel-dark);
+      border-right: 2px solid var(--bevel-light);
+      border-bottom: 2px solid var(--bevel-light);
+      padding: 5px;
+      width: 100%;
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    .post-card {
+      background: var(--bg-thread);
+      border: 1px solid #999999;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+    }
+
+    .post-meta {
+      font-size: 12px;
+      color: var(--muted);
+      border-bottom: 1px dotted #aaaaaa;
+      padding-bottom: 4px;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .vote-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 6px;
+    }
+
+    .reply-list {
+      margin-top: 8px;
+      padding-left: 12px;
+      border-left: 2px solid var(--navy);
+    }
+
+    .reply-item {
+      background: #ffffff;
+      border: 1px solid #cccccc;
+      padding: 5px 8px;
+      margin-top: 5px;
+      font-size: 13px;
+    }
+
+    .friend-row, .request-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 8px;
+      border-bottom: 1px solid #dddddd;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .friend-actions {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .badge-fav {
+      color: #8a6500;
+      font-weight: bold;
+    }
+
+    .nickname-tag {
+      color: var(--navy);
+      font-size: 12px;
+    }
+
+    .chat-log {
+      height: 260px;
+      overflow-y: auto;
+      background: #fafafa;
+      border: 2px inset var(--bevel-light);
+      padding: 10px;
+      margin-bottom: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .chat-msg {
+      max-width: 78%;
+      padding: 6px 8px;
+      border: 1px solid #999999;
+      word-break: break-word;
+    }
+
+    .chat-msg.incoming {
+      align-self: flex-start;
+      background: #ffffff;
+      border-left: 3px solid var(--navy);
+    }
+
+    .chat-msg.outgoing {
+      align-self: flex-end;
+      background: #dceeff;
+      border-right: 3px solid var(--teal);
+    }
+
+    .chat-sender {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 2px;
+      font-weight: bold;
+    }
+
+    .row-inline {
+      display: flex;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .row-inline > input {
+      flex: 1;
+    }
+
+    .status-toast {
+      margin-top: 8px;
+      font-size: 12px;
+      color: #ffffff;
+      text-shadow: 1px 1px 1px #000000;
+      min-height: 18px;
+    }
+
+    .sync-banner {
+      background: #ffffcc;
+      border: 1px solid #999900;
+      padding: 6px 8px;
+      font-size: 12px;
+      margin-bottom: 10px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 9999;
+    }
+
+    .modal-backdrop.hidden {
+      display: none;
+    }
+
+    .alert-modal {
+      width: 100%;
+      max-width: 420px;
+      background: var(--bg-win);
+      border-top: 2px solid var(--bevel-light);
+      border-left: 2px solid var(--bevel-light);
+      border-right: 2px solid var(--bevel-darker);
+      border-bottom: 2px solid var(--bevel-darker);
+      box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.45);
+    }
+
+    .alert-content {
+      padding: 14px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .alert-symbol {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+      background: #ffcc00;
+      color: #111111;
+      border: 2px solid #111111;
+      font-weight: bold;
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .alert-footer {
+      padding: 0 14px 14px 14px;
+      display: flex;
+      justify-content: flex-end;
+    }
+  </style>
+</head>
+<body>
+  <!-- POPUP DE ALERTA -->
+  <div class="modal-backdrop" id="commAlertModal" role="dialog" aria-modal="true" aria-labelledby="alertTitleText">
+    <div class="alert-modal">
+      <div class="title-bar">
+        <span id="alertTitleText">System Warning</span>
+        <div class="win-controls">
+          <button type="button" id="closeAlertTopBtn" title="Close">X</button>
+        </div>
+      </div>
+      <div class="alert-content">
+        <div class="alert-symbol" aria-hidden="true">!</div>
+        <p id="alertMessageText" style="margin: 0; line-height: 1.45;">
+          Warning: the communication system is not working very well right now (requests and messages may fail or not sync until multiplayer/backend setup is ready).
+        </p>
+      </div>
+      <div class="alert-footer">
+        <button type="button" id="closeAlertOkBtn">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="desktop-workspace">
+    <div class="desktop-icons" id="desktopIconsArea">
+      <button type="button" class="desktop-icon" id="openMainAppIcon">
+        <img id="appIconImg" src="ico/computer_3.ico" alt="UXE-96.EXE" />
+        <span>UXE-96.EXE</span>
+      </button>
+
+      <button type="button" class="desktop-icon" id="recycleBinIcon">
+        <img id="trashIconImg" src="ico/recycle_bin_file.ico" alt="Recycle Bin" />
+        <span id="trashLabel">Recycle Bin</span>
+      </button>
+
+      <button type="button" class="desktop-icon" id="reopenAlertBtn">
+        <span style="font-size: 22px; font-weight: bold; color: #ffcc00;">[!]</span>
+        <span id="alertIconLabel">Comm Alert</span>
+      </button>
+
+      <div class="status-toast" id="desktopNotice"></div>
+    </div>
+
+    <div class="desktop-shell">
+      <div class="window" id="mainWindow">
+        <div class="title-bar">
+          <span id="windowTitleText">UXE-96.EXE - Friends &amp; Threads</span>
+          <div class="win-controls">
+            <button type="button" id="minWinBtn" title="Minimize">_</button>
+            <button type="button" id="maxWinBtn" title="Toggle width">[]</button>
+            <button type="button" id="closeWinBtn" title="Close">X</button>
+          </div>
+        </div>
+
+        <div class="window-body">
+          <div class="sync-banner" id="syncStatusBar"></div>
+
+          <div class="layout-grid">
+            <aside class="panel-sunken">
+              <div class="avatar-box" id="avatarPreview">[USER]</div>
+              <div>
+                <label for="usernameInput"><strong id="lblNick">Your nick:</strong></label>
+                <input id="usernameInput" type="text" maxlength="24" />
+              </div>
+              <div style="margin-top: 8px;">
+                <label for="statusInput"><strong id="lblStatus">Status / Note:</strong></label>
+                <input id="statusInput" type="text" maxlength="70" />
+              </div>
+              <div style="margin-top: 8px;">
+                <button type="button" id="saveProfileBtn">Save profile</button>
+              </div>
+              <hr style="margin: 12px 0;" />
+              <div><strong id="lblFriendsCount">Friends:</strong> <span id="friendCount">0</span></div>
+              <div style="margin-top: 4px;"><strong id="lblPendingCount">Requests:</strong> <span id="pendingCount">0</span></div>
+            </aside>
+
+            <main class="panel-sunken">
+              <nav class="tabs" id="mainTabsNav">
+                <button type="button" class="active-tab" data-tab="home" id="tabBtnHome">Home</button>
+                <button type="button" data-tab="friends" id="tabBtnFriends">Friends (<span id="tabFriendsBadge">0</span>)</button>
+                <button type="button" data-tab="chat" id="tabBtnChat">Private Chat</button>
+                <button type="button" data-tab="language" id="tabBtnLanguage">Language</button>
+              </nav>
+
+              <!-- HOME -->
+              <section id="tab-home" class="tab-content active">
+                <h3 id="feedHeading">Crew Wall (Thread Style)</h3>
+                <form id="postForm">
+                  <input id="postTitle" type="text" required style="margin-bottom: 6px;" />
+                  <textarea id="postBody" rows="3" required></textarea>
+                  <div style="margin-top: 6px;">
+                    <button type="submit" id="postSubmitBtn">Post thread</button>
+                  </div>
+                </form>
+
+                <hr style="margin: 12px 0;" />
+                <div id="feedContainer"></div>
+              </section>
+
+              <!-- FRIENDS -->
+              <section id="tab-friends" class="tab-content">
+                <h3 id="sendReqHeading">Send Friend Request</h3>
+                <form id="addFriendForm" class="row-inline">
+                  <input id="friendNameInput" type="text" required />
+                  <button type="submit" id="sendReqBtn">Send request</button>
+                </form>
+                <div id="friendFeedback" style="margin-top: 6px; font-size: 12px; color: var(--muted);"></div>
+
+                <hr style="margin: 14px 0;" />
+                <h4 id="incomingReqHeading">Incoming Friend Requests</h4>
+                <div id="incomingRequestsList"></div>
+
+                <hr style="margin: 14px 0;" />
+                <h4 id="savedFriendsHeading">Saved Friends</h4>
+                <div id="friendsList"></div>
+              </section>
+
+              <!-- PRIVATE CHAT -->
+              <section id="tab-chat" class="tab-content">
+                <h3 id="chatHeading">Private Chat</h3>
+                <label for="chatFriendSelect"><strong id="lblChatWith">Chat with:</strong></label>
+                <select id="chatFriendSelect" style="margin-top: 4px; margin-bottom: 8px;"></select>
+
+                <div class="chat-log" id="chatLog"></div>
+
+                <form id="chatForm" class="row-inline">
+                  <input id="chatMessageInput" type="text" required />
+                  <button type="submit" id="chatSendBtn">Send</button>
+                </form>
+              </section>
+
+              <!-- LANGUAGE & ICONS -->
+              <section id="tab-language" class="tab-content">
+                <h3 id="langTabHeading">Language / Idioma</h3>
+                <label for="languageSelect"><strong id="lblSelectLang">Select language:</strong></label>
+                <select id="languageSelect" style="margin-top: 6px; margin-bottom: 12px;">
+                  <option value="en">English</option>
+                  <option value="ja">日本語 (Japanese)</option>
+                  <option value="zh">中文 (Chinese)</option>
+                  <option value="es">Español (Spanish)</option>
+                  <option value="pt-BR">Português (Brasil)</option>
+                  <option value="pt-PT">Português (Portugal)</option>
+                </select>
+
+                <hr style="margin: 14px 0;" />
+                <h4>Desktop Icons (.ICO / .PNG)</h4>
+                <p style="font-size: 12px; color: var(--muted);">
+                  Place <code>computer_3.ico</code> and <code>recycle_bin_file.ico</code> inside the <code>ico/</code> folder next to this HTML file, or pick custom icon files below:
+                </p>
+                <div style="margin-bottom: 8px;">
+                  <label for="appIconFile"><strong>UXE-96.EXE icon:</strong></label>
+                  <input id="appIconFile" type="file" accept=".ico,.png,.jpg,.jpeg,.gif" />
+                </div>
+                <div style="margin-bottom: 8px;">
+                  <label for="trashIconFile"><strong>Recycle Bin icon:</strong></label>
+                  <input id="trashIconFile" type="file" accept=".ico,.png,.jpg,.jpeg,.gif" />
+                </div>
+                <button type="button" id="resetIconsBtn">Reset icons</button>
+              </section>
+            </main>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+  <script>
+    const FIREBASE_CONFIG = {
+      apiKey: "",
+      authDomain: "",
+      databaseURL: "",
+      projectId: "",
+      storageBucket: "",
+      messagingSenderId: "",
+      appId: ""
+    };
+
+    const HAS_CLOUD = Boolean(FIREBASE_CONFIG.databaseURL && FIREBASE_CONFIG.apiKey);
+    let db = null;
+
+    if (HAS_CLOUD && window.firebase) {
+      firebase.initializeApp(FIREBASE_CONFIG);
+      db = firebase.database();
+    }
+
+    const TRANSLATIONS = {
+      en: {
+        htmlLang: "en",
+        windowTitle: "UXE-96.EXE - Friends & Threads",
+        alertTitle: "System Warning",
+        alertMessage: "Warning: the communication system is not working very well right now (requests and messages may fail or not sync until multiplayer/backend setup is ready).",
+        alertIconLabel: "Comm Alert",
+        trash: "Recycle Bin",
+        trashNotice: "Recycle Bin: not active yet.",
+        winOpened: "UXE-96.EXE opened.",
+        winMin: "Window minimized. Click UXE-96.EXE to open.",
+        winClosed: "UXE-96.EXE closed.",
+        syncLocal: "Local mode active: connect your firebaseConfig in the script for real-time multi-device sync.",
+        syncOnline: "Online: connected to real-time database.",
+        nick: "Your nick:",
+        status: "Status / Note:",
+        saveProfile: "Save profile",
+        friendsCount: "Friends:",
+        pendingCount: "Requests:",
+        tabHome: "Home",
+        tabFriends: "Friends",
+        tabChat: "Private Chat",
+        tabLang: "Language",
+        feedHeading: "Crew Wall (Thread Style)",
+        postTitlePh: "Thread title or note...",
+        postBodyPh: "Write what is going on...",
+        postBtn: "Post thread",
+        noPosts: "No threads posted yet. Create the first one above.",
+        replyPh: "Reply to thread...",
+        replyBtn: "Reply",
+        sendReqHeading: "Send Friend Request",
+        friendInputPh: "Enter your friend's exact nick...",
+        sendReqBtn: "Send request",
+        incomingHeading: "Incoming Friend Requests",
+        noRequests: "No pending friend requests.",
+        wantsFriend: "wants to be your friend",
+        accept: "Accept",
+        reject: "Decline",
+        savedFriendsHeading: "Saved Friends",
+        noFriends: "No saved friends yet.",
+        favBadge: "[★ FAVORITE]",
+        favBtn: "★ Favorite",
+        unfavBtn: "☆ Favorite",
+        nickBtn: "Nickname",
+        nickPrompt: "Enter a nickname for @{nick} (leave empty to remove):",
+        aliasLabel: "nickname",
+        chatBtn: "Chat",
+        removeBtn: "Remove",
+        chatHeading: "Private Chat",
+        chatWith: "Chat with:",
+        selectFriendFirst: "Add and accept a friend first",
+        selectFriendPrompt: "Select a friend to chat.",
+        noMessages: "No messages with {friend} yet.",
+        chatInputPh: "Type your message...",
+        sendBtn: "Send",
+        youLabel: "You",
+        langHeading: "Language / Idioma",
+        selectLang: "Select language:",
+        selfAddErr: "You cannot add your own nick.",
+        alreadyFriend: "@{nick} is already in your friends list.",
+        reqSentLocal: "Request sent to @{nick}. (Local mode: switch your nick to \"{nick}\" on the left to accept in test.)",
+        reqSentCloud: "Friend request sent to @{nick}!"
+      },
+      ja: {
+        htmlLang: "ja",
+        windowTitle: "UXE-96.EXE - フレンド＆スレッド",
+        alertTitle: "システム警告",
+        alertMessage: "注意：通信システムはまだうまく機能していません（マルチプレイヤー／バックエンドの準備ができるまで、申請やメッセージが正常に同期されない場合があります）。",
+        alertIconLabel: "通信アラート",
+        trash: "ごみ箱",
+        trashNotice: "ごみ箱：まだ無効です。",
+        winOpened: "UXE-96.EXE を開きました。",
+        winMin: "最小化しました。UXE-96.EXE をクリックして開いてください。",
+        winClosed: "UXE-96.EXE を閉じました。",
+        syncLocal: "ローカルモード：複数端末で同期するには firebaseConfig を設定してください。",
+        syncOnline: "オンライン：リアルタイムデータベースに接続中。",
+        nick: "ニックネーム：",
+        status: "ひとこと：",
+        saveProfile: "プロフィール保存",
+        friendsCount: "フレンド：",
+        pendingCount: "申請：",
+        tabHome: "ホーム",
+        tabFriends: "フレンド",
+        tabChat: "プライベートチャット",
+        tabLang: "言語",
+        feedHeading: "みんなの掲示板（スレッド形式）",
+        postTitlePh: "スレッドのタイトルやメモ...",
+        postBodyPh: "いま起きていることを書こう...",
+        postBtn: "投稿する",
+        noPosts: "まだスレッドがありません。上から投稿してください。",
+        replyPh: "スレッドに返信...",
+        replyBtn: "返信",
+        sendReqHeading: "フレンド申請を送る",
+        friendInputPh: "相手の正確なニックネームを入力...",
+        sendReqBtn: "申請を送る",
+        incomingHeading: "届いたフレンド申請",
+        noRequests: "保留中のフレンド申請はありません。",
+        wantsFriend: "がフレンドになりたがっています",
+        accept: "承認",
+        reject: "拒否",
+        savedFriendsHeading: "登録済みフレンド",
+        noFriends: "まだフレンドがいません。",
+        favBadge: "[★ お気に入り]",
+        favBtn: "★ お気に入り",
+        unfavBtn: "☆ お気に入り",
+        nickBtn: "あだ名",
+        nickPrompt: "@{nick} のあだ名を入力してください（空欄で削除）：",
+        aliasLabel: "あだ名",
+        chatBtn: "チャット",
+        removeBtn: "削除",
+        chatHeading: "プライベートチャット",
+        chatWith: "チャット相手：",
+        selectFriendFirst: "先にフレンドを追加・承認してください",
+        selectFriendPrompt: "チャットするフレンドを選択してください。",
+        noMessages: "{friend} とのメッセージはまだありません。",
+        chatInputPh: "メッセージを入力...",
+        sendBtn: "送信",
+        youLabel: "あなた",
+        langHeading: "言語設定",
+        selectLang: "言語を選択：",
+        selfAddErr: "自分のニックネームは追加できません。",
+        alreadyFriend: "@{nick} はすでにフレンドです。",
+        reqSentLocal: "@{nick} に申請を送信しました。（ローカルモード：左でニックネームを「{nick}」に変更して承認テストできます）",
+        reqSentCloud: "@{nick} にフレンド申請を送りました！"
+      },
+      zh: {
+        htmlLang: "zh-CN",
+        windowTitle: "UXE-96.EXE - 好友与帖子",
+        alertTitle: "系统警告",
+        alertMessage: "提示：当前通信系统运行不太正常（在联机/后端功能准备好之前，好友请求和消息可能无法正常同步）。",
+        alertIconLabel: "通信提示",
+        trash: "回收站",
+        trashNotice: "回收站：暂未启用。",
+        winOpened: "已打开 UXE-96.EXE。",
+        winMin: "窗口已最小化。点击 UXE-96.EXE 打开。",
+        winClosed: "已关闭 UXE-96.EXE。",
+        syncLocal: "本地模式：如需跨设备实时同步，请在脚本中填入 firebaseConfig。",
+        syncOnline: "在线：已连接实时数据库。",
+        nick: "你的昵称：",
+        status: "签名/状态：",
+        saveProfile: "保存资料",
+        friendsCount: "好友：",
+        pendingCount: "请求：",
+        tabHome: "首页",
+        tabFriends: "好友",
+        tabChat: "私聊",
+        tabLang: "语言",
+        feedHeading: "讨论墙（帖子模式）",
+        postTitlePh: "帖子标题或留言...",
+        postBodyPh: "写下你想分享的内容...",
+        postBtn: "发布帖子",
+        noPosts: "还没有帖子，在上方发布第一条吧。",
+        replyPh: "回复帖子...",
+        replyBtn: "回复",
+        sendReqHeading: "发送好友请求",
+        friendInputPh: "输入好友的确切昵称...",
+        sendReqBtn: "发送请求",
+        incomingHeading: "收到的好友请求",
+        noRequests: "暂无待处理的好友请求。",
+        wantsFriend: "想加你为好友",
+        accept: "接受",
+        reject: "拒绝",
+        savedFriendsHeading: "已添加好友",
+        noFriends: "还没有好友。",
+        favBadge: "[★ 特别关心]",
+        favBtn: "★ 特别关心",
+        unfavBtn: "☆ 特别关心",
+        nickBtn: "备注",
+        nickPrompt: "为 @{nick} 输入备注名（留空则清除）：",
+        aliasLabel: "备注",
+        chatBtn: "聊天",
+        removeBtn: "删除",
+        chatHeading: "私聊",
+        chatWith: "聊天对象：",
+        selectFriendFirst: "请先添加并接受好友",
+        selectFriendPrompt: "请选择一位好友开始聊天。",
+        noMessages: "与 {friend} 还没有聊天记录。",
+        chatInputPh: "输入消息...",
+        sendBtn: "发送",
+        youLabel: "我",
+        langHeading: "语言设置",
+        selectLang: "选择语言：",
+        selfAddErr: "不能添加你自己的昵称。",
+        alreadyFriend: "@{nick} 已在你的好友列表中。",
+        reqSentLocal: "已向 @{nick} 发送请求。（本地模式：可在左侧将昵称改为“{nick}”测试通过）",
+        reqSentCloud: "已向 @{nick} 发送好友请求！"
+      },
+      es: {
+        htmlLang: "es",
+        windowTitle: "UXE-96.EXE - Amigos e Hilos",
+        alertTitle: "Advertencia del Sistema",
+        alertMessage: "Aviso: el sistema de comunicación no está funcionando muy bien por ahora (las solicitudes y mensajes pueden fallar o no sincronizarse hasta que esté listo el multijugador).",
+        alertIconLabel: "Alerta Red",
+        trash: "Papelera",
+        trashNotice: "Papelera: función aún inactiva.",
+        winOpened: "UXE-96.EXE abierto.",
+        winMin: "Ventana minimizada. Haz clic en UXE-96.EXE para abrir.",
+        winClosed: "UXE-96.EXE cerrado.",
+        syncLocal: "Modo local activo: configura firebaseConfig en el script para sincronizar en tiempo real.",
+        syncOnline: "En línea: conectado a la base de datos en tiempo real.",
+        nick: "Tu apodo:",
+        status: "Estado / Nota:",
+        saveProfile: "Guardar perfil",
+        friendsCount: "Amigos:",
+        pendingCount: "Solicitudes:",
+        tabHome: "Inicio",
+        tabFriends: "Amigos",
+        tabChat: "Chat Privado",
+        tabLang: "Idioma",
+        feedHeading: "Muro de la Banda (Estilo Hilo)",
+        postTitlePh: "Título del hilo o nota...",
+        postBodyPh: "Escribe lo que está pasando...",
+        postBtn: "Publicar hilo",
+        noPosts: "Aún no hay hilos. Crea el primero arriba.",
+        replyPh: "Responder en el hilo...",
+        replyBtn: "Responder",
+        sendReqHeading: "Enviar Solicitud de Amistad",
+        friendInputPh: "Escribe el apodo exacto de tu amigo...",
+        sendReqBtn: "Enviar solicitud",
+        incomingHeading: "Solicitudes Recibidas",
+        noRequests: "No hay solicitudes pendientes.",
+        wantsFriend: "quiere ser tu amigo",
+        accept: "Aceptar",
+        reject: "Rechazar",
+        savedFriendsHeading: "Amigos Guardados",
+        noFriends: "Aún no tienes amigos guardados.",
+        favBadge: "[★ FAVORITO]",
+        favBtn: "★ Favorito",
+        unfavBtn: "☆ Favorito",
+        nickBtn: "Apodo",
+        nickPrompt: "Escribe un apodo para @{nick} (déjalo vacío para quitar):",
+        aliasLabel: "apodo",
+        chatBtn: "Chatear",
+        removeBtn: "Eliminar",
+        chatHeading: "Chat Privado",
+        chatWith: "Hablar con:",
+        selectFriendFirst: "Agrega y acepta un amigo primero",
+        selectFriendPrompt: "Selecciona un amigo para chatear.",
+        noMessages: "Aún no hay mensajes con {friend}.",
+        chatInputPh: "Escribe tu mensaje...",
+        sendBtn: "Enviar",
+        youLabel: "Tú",
+        langHeading: "Idioma",
+        selectLang: "Selecciona el idioma:",
+        selfAddErr: "No puedes agregar tu propio apodo.",
+        alreadyFriend: "@{nick} ya está en tu lista de amigos.",
+        reqSentLocal: "Solicitud enviada a @{nick}. (Modo local: cambia tu apodo a \"{nick}\" a la izquierda para aceptar en prueba.)",
+        reqSentCloud: "¡Solicitud de amistad enviada a @{nick}!"
+      },
+      "pt-BR": {
+        htmlLang: "pt-BR",
+        windowTitle: "UXE-96.EXE - Amigos & Threads",
+        alertTitle: "Aviso do Sistema",
+        alertMessage: "Aviso: o sistema de comunicação não está funcionando muito bem no momento (pedidos e mensagens podem falhar ou não sincronizar até a parte multiplayer ficar pronta).",
+        alertIconLabel: "Aviso Rede",
+        trash: "Lixeira",
+        trashNotice: "Lixeira: função ainda não ativada.",
+        winOpened: "UXE-96.EXE aberto.",
+        winMin: "Janela minimizada. Clique em UXE-96.EXE para abrir.",
+        winClosed: "UXE-96.EXE fechado.",
+        syncLocal: "Modo local ativo: cole seu firebaseConfig no script para sincronizar entre dispositivos.",
+        syncOnline: "Online: conectado ao banco em tempo real.",
+        nick: "Seu nick:",
+        status: "Recado / Status:",
+        saveProfile: "Salvar perfil",
+        friendsCount: "Amigos:",
+        pendingCount: "Pedidos:",
+        tabHome: "Início",
+        tabFriends: "Amigos",
+        tabChat: "Conversa Privada",
+        tabLang: "Idioma",
+        feedHeading: "Mural da Galera (Estilo Thread)",
+        postTitlePh: "Título da thread ou recado...",
+        postBodyPh: "Escreva o que está rolando...",
+        postBtn: "Postar thread",
+        noPosts: "Nenhuma thread postada ainda. Crie a primeira acima.",
+        replyPh: "Responder na thread...",
+        replyBtn: "Responder",
+        sendReqHeading: "Enviar Pedido de Amizade",
+        friendInputPh: "Digite o nick exato do seu amigo...",
+        sendReqBtn: "Enviar pedido",
+        incomingHeading: "Pedidos de Amizade para Você",
+        noRequests: "Nenhum pedido de amizade pendente.",
+        wantsFriend: "quer ser seu amigo",
+        accept: "Aceitar",
+        reject: "Recusar",
+        savedFriendsHeading: "Seus Amigos Salvos",
+        noFriends: "Nenhum amigo salvo ainda.",
+        favBadge: "[★ FAVORITO]",
+        favBtn: "★ Favorito",
+        unfavBtn: "☆ Favoritar",
+        nickBtn: "Apelidar",
+        nickPrompt: "Digite um apelido para @{nick} (deixe vazio para remover):",
+        aliasLabel: "apelido",
+        chatBtn: "Conversar",
+        removeBtn: "Remover",
+        chatHeading: "Chat Privado",
+        chatWith: "Conversar com:",
+        selectFriendFirst: "Adicione e aceite um amigo primeiro",
+        selectFriendPrompt: "Selecione um amigo para conversar.",
+        noMessages: "Nenhuma mensagem com {friend} ainda.",
+        chatInputPh: "Digite sua mensagem...",
+        sendBtn: "Enviar",
+        youLabel: "Você",
+        langHeading: "Idioma",
+        selectLang: "Selecione o idioma:",
+        selfAddErr: "Você não pode adicionar o seu próprio nick.",
+        alreadyFriend: "@{nick} já está na sua lista de amigos.",
+        reqSentLocal: "Pedido enviado para @{nick}. (Modo local: mude seu nick para \"{nick}\" na lateral para aceitar em teste.)",
+        reqSentCloud: "Pedido de amizade enviado para @{nick}!"
+      },
+      "pt-PT": {
+        htmlLang: "pt-PT",
+        windowTitle: "UXE-96.EXE - Amigos e Tópicos",
+        alertTitle: "Aviso do Sistema",
+        alertMessage: "Aviso: o sistema de comunicação não está a funcionar muito bem de momento (pedidos e mensagens podem falhar ou não sincronizar até a parte multijogador ficar pronta).",
+        alertIconLabel: "Aviso Rede",
+        trash: "Reciclagem",
+        trashNotice: "Reciclagem: funcionalidade ainda não ativa.",
+        winOpened: "UXE-96.EXE aberto.",
+        winMin: "Janela minimizada. Clica em UXE-96.EXE para abrir.",
+        winClosed: "UXE-96.EXE fechado.",
+        syncLocal: "Modo local ativo: cola o teu firebaseConfig no script para sincronizar entre dispositivos.",
+        syncOnline: "Online: ligado à base de dados em tempo real.",
+        nick: "O teu nick:",
+        status: "Recado / Estado:",
+        saveProfile: "Guardar perfil",
+        friendsCount: "Amigos:",
+        pendingCount: "Pedidos:",
+        tabHome: "Início",
+        tabFriends: "Amigos",
+        tabChat: "Conversa Privada",
+        tabLang: "Idioma",
+        feedHeading: "Mural da Malta (Estilo Tópico)",
+        postTitlePh: "Título do tópico ou recado...",
+        postBodyPh: "Escreve o que está a acontecer...",
+        postBtn: "Publicar tópico",
+        noPosts: "Ainda não há tópicos publicados. Cria o primeiro acima.",
+        replyPh: "Responder no tópico...",
+        replyBtn: "Responder",
+        sendReqHeading: "Enviar Pedido de Amizade",
+        friendInputPh: "Escreve o nick exato do teu amigo...",
+        sendReqBtn: "Enviar pedido",
+        incomingHeading: "Pedidos de Amizade Recebidos",
+        noRequests: "Sem pedidos de amizade pendentes.",
+        wantsFriend: "quer ser teu amigo",
+        accept: "Aceitar",
+        reject: "Recusar",
+        savedFriendsHeading: "Amigos Guardados",
+        noFriends: "Ainda não tens amigos guardados.",
+        favBadge: "[★ FAVORITO]",
+        favBtn: "★ Favorito",
+        unfavBtn: "☆ Favoritar",
+        nickBtn: "Alcunha",
+        nickPrompt: "Escreve uma alcunha para @{nick} (deixa vazio para remover):",
+        aliasLabel: "alcunha",
+        chatBtn: "Conversar",
+        removeBtn: "Remover",
+        chatHeading: "Conversa Privada",
+        chatWith: "Falar com:",
+        selectFriendFirst: "Adiciona e aceita um amigo primeiro",
+        selectFriendPrompt: "Seleciona um amigo para conversar.",
+        noMessages: "Ainda não há mensagens com {friend}.",
+        chatInputPh: "Escreve a tua mensagem...",
+        sendBtn: "Enviar",
+        youLabel: "Tu",
+        langHeading: "Idioma",
+        selectLang: "Seleciona o idioma:",
+        selfAddErr: "Não podes adicionar o teu próprio nick.",
+        alreadyFriend: "@{nick} já está na tua lista de amigos.",
+        reqSentLocal: "Pedido enviado para @{nick}. (Modo local: muda o teu nick para \"{nick}\" na lateral para aceitar em teste.)",
+        reqSentCloud: "Pedido de amizade enviado para @{nick}!"
+      }
+    };
+
+    const LOCAL_KEY = "uxe96_social_v1";
+
+    const defaultLocal = {
+      lang: "en",
+      icons: {
+        app: "",
+        trash: ""
+      },
+      profile: {
+        name: "voce",
+        status: "Online"
+      },
+      friendMeta: {},
+      localUsers: {},
+      localChats: {}
+    };
+
+    function loadLocal() {
+      try {
+        const raw = localStorage.getItem(LOCAL_KEY);
+        if (!raw) return structuredClone(defaultLocal);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(defaultLocal),
+          ...parsed,
+          icons: { ...structuredClone(defaultLocal.icons), ...(parsed.icons || {}) },
+          profile: { ...structuredClone(defaultLocal.profile), ...(parsed.profile || {}) }
+        };
+      } catch {
+        return structuredClone(defaultLocal);
+      }
+    }
+
+    let localData = loadLocal();
+
+    function saveLocal() {
+      localStorage.setItem(LOCAL_KEY, JSON.stringify(localData));
+    }
+
+    function t(key, vars = {}) {
+      const dict = TRANSLATIONS[localData.lang] || TRANSLATIONS.en;
+      let str = dict[key] ?? TRANSLATIONS.en[key] ?? key;
+      Object.entries(vars).forEach(([k, v]) => {
+        str = str.replaceAll(`{${k}}`, v);
+      });
+      return str;
+    }
+
+    function normalizeNick(nick) {
+      return (nick || "").trim().replace(/^@+/, "").toLowerCase();
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement("div");
+      div.textContent = str ?? "";
+      return div.innerHTML;
+    }
+
+    function getMyNick() {
+      return normalizeNick(localData.profile.name) || "voce";
+    }
+
+    function getThreadId(nickA, nickB) {
+      return [normalizeNick(nickA), normalizeNick(nickB)].sort().join("__");
+    }
+
+    function getDisplayLabel(friendNick) {
+      const meta = localData.friendMeta[friendNick] || {};
+      const alias = (meta.nickname || "").trim();
+      return alias ? `${alias} (@${friendNick})` : `@${friendNick}`;
+    }
+
+    const commAlertModal = document.getElementById("commAlertModal");
+    const closeAlertOkBtn = document.getElementById("closeAlertOkBtn");
+    const closeAlertTopBtn = document.getElementById("closeAlertTopBtn");
+    const reopenAlertBtn = document.getElementById("reopenAlertBtn");
+
+    function openAlertModal() {
+      commAlertModal.classList.remove("hidden");
+    }
+
+    function closeAlertModal() {
+      commAlertModal.classList.add("hidden");
+    }
+
+    closeAlertOkBtn.addEventListener("click", closeAlertModal);
+    closeAlertTopBtn.addEventListener("click", closeAlertModal);
+    reopenAlertBtn.addEventListener("click", openAlertModal);
+
+    const appIconImg = document.getElementById("appIconImg");
+    const trashIconImg = document.getElementById("trashIconImg");
+
+    function renderIcons() {
+      appIconImg.src = localData.icons.app || "ico/computer_3.ico";
+      trashIconImg.src = localData.icons.trash || "ico/recycle_bin_file.ico";
+    }
+
+    document.getElementById("appIconFile").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        localData.icons.app = String(reader.result || "");
+        saveLocal();
+        renderIcons();
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("trashIconFile").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        localData.icons.trash = String(reader.result || "");
+        saveLocal();
+        renderIcons();
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("resetIconsBtn").addEventListener("click", () => {
+      localData.icons.app = "";
+      localData.icons.trash = "";
+      document.getElementById("appIconFile").value = "";
+      document.getElementById("trashIconFile").value = "";
+      saveLocal();
+      renderIcons();
+    });
+
+    const languageSelect = document.getElementById("languageSelect");
+
+    function applyStaticTranslations() {
+      const dict = TRANSLATIONS[localData.lang] || TRANSLATIONS.en;
+      document.documentElement.lang = dict.htmlLang;
+      document.title = dict.windowTitle;
+      languageSelect.value = localData.lang;
+
+      document.getElementById("alertTitleText").textContent = dict.alertTitle;
+      document.getElementById("alertMessageText").textContent = dict.alertMessage;
+      document.getElementById("alertIconLabel").textContent = dict.alertIconLabel;
+
+      document.getElementById("windowTitleText").textContent = dict.windowTitle;
+      document.getElementById("trashLabel").textContent = dict.trash;
+      document.getElementById("syncStatusBar").textContent = HAS_CLOUD ? dict.syncOnline : dict.syncLocal;
+      document.getElementById("lblNick").textContent = dict.nick;
+      document.getElementById("lblStatus").textContent = dict.status;
+      document.getElementById("saveProfileBtn").textContent = dict.saveProfile;
+      document.getElementById("lblFriendsCount").textContent = dict.friendsCount;
+      document.getElementById("lblPendingCount").textContent = dict.pendingCount;
+
+      document.getElementById("tabBtnHome").textContent = dict.tabHome;
+      document.getElementById("tabBtnFriends").innerHTML = `${escapeHtml(dict.tabFriends)} (<span id="tabFriendsBadge">${escapeHtml(String(cloudState.incomingRequests.length))}</span>)`;
+      document.getElementById("tabBtnChat").textContent = dict.tabChat;
+      document.getElementById("tabBtnLanguage").textContent = dict.tabLang;
+
+      document.getElementById("feedHeading").textContent = dict.feedHeading;
+      document.getElementById("postTitle").placeholder = dict.postTitlePh;
+      document.getElementById("postBody").placeholder = dict.postBodyPh;
+      document.getElementById("postSubmitBtn").textContent = dict.postBtn;
+
+      document.getElementById("sendReqHeading").textContent = dict.sendReqHeading;
+      document.getElementById("friendNameInput").placeholder = dict.friendInputPh;
+      document.getElementById("sendReqBtn").textContent = dict.sendReqBtn;
+      document.getElementById("incomingReqHeading").textContent = dict.incomingHeading;
+      document.getElementById("savedFriendsHeading").textContent = dict.savedFriendsHeading;
+
+      document.getElementById("chatHeading").textContent = dict.chatHeading;
+      document.getElementById("lblChatWith").textContent = dict.chatWith;
+      document.getElementById("chatMessageInput").placeholder = dict.chatInputPh;
+      document.getElementById("chatSendBtn").textContent = dict.sendBtn;
+
+      document.getElementById("langTabHeading").textContent = dict.langHeading;
+      document.getElementById("lblSelectLang").textContent = dict.selectLang;
+    }
+
+    languageSelect.addEventListener("change", () => {
+      localData.lang = languageSelect.value;
+      saveLocal();
+      refreshAllViews();
+    });
+
+    let cloudState = {
+      friends: [],
+      incomingRequests: [],
+      posts: [],
+      messages: []
+    };
+
+    let activeChatPartner = "";
+    let dbListeners = [];
+
+    function clearDbListeners() {
+      dbListeners.forEach(({ ref, event, fn }) => ref.off(event, fn));
+      dbListeners = [];
+    }
+
+    function attachDbListener(ref, event, fn) {
+      ref.on(event, fn);
+      dbListeners.push({ ref, event, fn });
+    }
+
+    function ensureLocalUser(nick) {
+      if (!localData.localUsers[nick]) {
+        localData.localUsers[nick] = { friends: [], incomingRequests: [], posts: [] };
+      }
+      return localData.localUsers[nick];
+    }
+
+    function refreshAllViews() {
+      applyStaticTranslations();
+      renderIcons();
+      renderProfile();
+      renderFriendsAndRequests();
+      renderFeed();
+      renderChat();
+    }
+
+    function subscribeUserData() {
+      clearDbListeners();
+      const me = getMyNick();
+
+      if (!HAS_CLOUD) {
+        const u = ensureLocalUser(me);
+        cloudState.friends = [...u.friends];
+        cloudState.incomingRequests = [...u.incomingRequests];
+        cloudState.posts = [...u.posts];
+        const tid = activeChatPartner ? getThreadId(me, activeChatPartner) : "";
+        cloudState.messages = tid ? [...(localData.localChats[tid] || [])] : [];
+        refreshAllViews();
+        return;
+      }
+
+      db.ref(`users/${me}/profile`).set({
+        name: localData.profile.name,
+        status: localData.profile.status
+      });
+
+      const friendsRef = db.ref(`users/${me}/friends`);
+      const onFriends = (snap) => {
+        cloudState.friends = Object.keys(snap.val() || {});
+        renderFriendsAndRequests();
+      };
+      attachDbListener(friendsRef, "value", onFriends);
+
+      const reqRef = db.ref(`users/${me}/incomingRequests`);
+      const onReq = (snap) => {
+        const val = snap.val() || {};
+        cloudState.incomingRequests = Object.entries(val).map(([fromNick, info]) => ({
+          from: fromNick,
+          ...(typeof info === "object" ? info : {})
+        }));
+        renderFriendsAndRequests();
+      };
+      attachDbListener(reqRef, "value", onReq);
+
+      const postsRef = db.ref("posts").limitToLast(40);
+      const onPosts = (snap) => {
+        const val = snap.val() || {};
+        cloudState.posts = Object.values(val).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+        renderFeed();
+      };
+      attachDbListener(postsRef, "value", onPosts);
+
+      subscribeChatThread();
+      refreshAllViews();
+    }
+
+    function subscribeChatThread() {
+      const me = getMyNick();
+      if (!activeChatPartner) {
+        cloudState.messages = [];
+        renderChat();
+        return;
+      }
+
+      const tid = getThreadId(me, activeChatPartner);
+
+      if (!HAS_CLOUD) {
+        cloudState.messages = [...(localData.localChats[tid] || [])];
+        renderChat();
+        return;
+      }
+
+      dbListeners = dbListeners.filter((item) => {
+        if (item.tag === "chat") {
+          item.ref.off(item.event, item.fn);
+          return false;
+        }
+        return true;
+      });
+
+      const chatRef = db.ref(`chats/${tid}`).limitToLast(100);
+      const onChat = (snap) => {
+        const val = snap.val() || {};
+        cloudState.messages = Object.values(val).sort((a, b) => (a.ts || 0) - (b.ts || 0));
+        renderChat();
+      };
+      chatRef.on("value", onChat);
+      dbListeners.push({ ref: chatRef, event: "value", fn: onChat, tag: "chat" });
+    }
+
+    const mainWindow = document.getElementById("mainWindow");
+    const openMainAppIcon = document.getElementById("openMainAppIcon");
+    const recycleBinIcon = document.getElementById("recycleBinIcon");
+    const desktopNotice = document.getElementById("desktopNotice");
+    const minWinBtn = document.getElementById("minWinBtn");
+    const maxWinBtn = document.getElementById("maxWinBtn");
+    const closeWinBtn = document.getElementById("closeWinBtn");
+    const workspaceEl = document.querySelector(".desktop-workspace");
+
+    function showMainWindow() {
+      mainWindow.classList.remove("hidden");
+      desktopNotice.textContent = t("winOpened");
+    }
+
+    openMainAppIcon.addEventListener("click", showMainWindow);
+    openMainAppIcon.addEventListener("dblclick", showMainWindow);
+
+    minWinBtn.addEventListener("click", () => {
+      mainWindow.classList.add("hidden");
+      desktopNotice.textContent = t("winMin");
+    });
+
+    closeWinBtn.addEventListener("click", () => {
+      mainWindow.classList.add("hidden");
+      desktopNotice.textContent = t("winClosed");
+    });
+
+    maxWinBtn.addEventListener("click", () => {
+      const isWide = workspaceEl.style.maxWidth === "100%";
+      workspaceEl.style.maxWidth = isWide ? "1140px" : "100%";
+    });
+
+    recycleBinIcon.addEventListener("click", () => {
+      desktopNotice.textContent = t("trashNotice");
+    });
+
+    document.querySelectorAll("#mainTabsNav button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#mainTabsNav button").forEach((b) => b.classList.remove("active-tab"));
+        document.querySelectorAll(".tab-content").forEach((s) => s.classList.remove("active"));
+        btn.classList.add("active-tab");
+        document.getElementById(`tab-${btn.dataset.tab}`).classList.add("active");
+        if (btn.dataset.tab === "chat") renderChat();
+      });
+    });
+
+    const usernameInput = document.getElementById("usernameInput");
+    const statusInput = document.getElementById("statusInput");
+    const avatarPreview = document.getElementById("avatarPreview");
+    const friendCount = document.getElementById("friendCount");
+    const pendingCount = document.getElementById("pendingCount");
+
+    function renderProfile() {
+      usernameInput.value = localData.profile.name;
+      statusInput.value = localData.profile.status;
+      const initials = (localData.profile.name || "US").slice(0, 6).toUpperCase();
+      avatarPreview.textContent = `[${initials}]`;
+      friendCount.textContent = String(cloudState.friends.length);
+      pendingCount.textContent = String(cloudState.incomingRequests.length);
+      const badge = document.getElementById("tabFriendsBadge");
+      if (badge) badge.textContent = String(cloudState.incomingRequests.length);
+    }
+
+    document.getElementById("saveProfileBtn").addEventListener("click", () => {
+      localData.profile.name = usernameInput.value.trim() || "voce";
+      localData.profile.status = statusInput.value.trim() || "Online";
+      saveLocal();
+      subscribeUserData();
+    });
+
+    const feedContainer = document.getElementById("feedContainer");
+
+    function renderFeed() {
+      feedContainer.innerHTML = "";
+      if (cloudState.posts.length === 0) {
+        feedContainer.innerHTML = `<p>${escapeHtml(t("noPosts"))}</p>`;
+        return;
+      }
+
+      cloudState.posts.forEach((post) => {
+        const card = document.createElement("article");
+        card.className = "post-card";
+        const replies = Array.isArray(post.replies)
+          ? post.replies
+          : Object.values(post.replies || {});
+
+        const repliesHtml = replies
+          .map(
+            (rep) =>
+              `<div class="reply-item"><strong>${escapeHtml(rep.author)}:</strong> ${escapeHtml(rep.text)}</div>`
+          )
+          .join("");
+
+        card.innerHTML = `
+          <div class="post-meta">
+            <span><strong>u/${escapeHtml(post.author)}</strong></span>
+            <span>#${escapeHtml(post.id)}</span>
+          </div>
+          <div><strong>${escapeHtml(post.title)}</strong></div>
+          <p style="margin: 6px 0;">${escapeHtml(post.body)}</p>
+          <div class="vote-bar">
+            <button type="button" data-vote="${escapeHtml(post.id)}" data-delta="1">[+]</button>
+            <span><strong>${Number(post.votes || 0)}</strong> pts</span>
+            <button type="button" data-vote="${escapeHtml(post.id)}" data-delta="-1">[-]</button>
+          </div>
+          <div class="reply-list">
+            ${repliesHtml}
+            <form class="row-inline" data-reply-form="${escapeHtml(post.id)}" style="margin-top: 6px;">
+              <input type="text" placeholder="${escapeHtml(t("replyPh"))}" required />
+              <button type="submit">${escapeHtml(t("replyBtn"))}</button>
+            </form>
+          </div>
+        `;
+        feedContainer.appendChild(card);
+      });
+    }
+
+    document.getElementById("postForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const titleEl = document.getElementById("postTitle");
+      const bodyEl = document.getElementById("postBody");
+      const newPost = {
+        id: "p" + Date.now().toString().slice(-6),
+        author: getMyNick(),
+        title: titleEl.value.trim(),
+        body: bodyEl.value.trim(),
+        votes: 1,
+        ts: Date.now(),
+        replies: []
+      };
+
+      titleEl.value = "";
+      bodyEl.value = "";
+
+      if (!HAS_CLOUD) {
+        const u = ensureLocalUser(getMyNick());
+        u.posts.unshift(newPost);
+        saveLocal();
+        subscribeUserData();
+        return;
+      }
+
+      db.ref(`posts/${newPost.id}`).set(newPost);
+    });
+
+    feedContainer.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-vote]");
+      if (!btn) return;
+      const postId = btn.dataset.vote;
+      const delta = Number(btn.dataset.delta);
+
+      if (!HAS_CLOUD) {
+        const u = ensureLocalUser(getMyNick());
+        const p = u.posts.find((item) => item.id === postId);
+        if (p) {
+          p.votes = (p.votes || 0) + delta;
+          saveLocal();
+          subscribeUserData();
+        }
+        return;
+      }
+
+      db.ref(`posts/${postId}/votes`).transaction((curr) => (curr || 0) + delta);
+    });
+
+    feedContainer.addEventListener("submit", (e) => {
+      const form = e.target.closest("form[data-reply-form]");
+      if (!form) return;
+      e.preventDefault();
+      const input = form.querySelector("input");
+      const text = input.value.trim();
+      if (!text) return;
+      const postId = form.dataset.replyForm;
+      const reply = {
+        id: "r" + Date.now().toString().slice(-6),
+        author: getMyNick(),
+        text,
+        ts: Date.now()
+      };
+      input.value = "";
+
+      if (!HAS_CLOUD) {
+        const u = ensureLocalUser(getMyNick());
+        const p = u.posts.find((item) => item.id === postId);
+        if (p) {
+          p.replies.push(reply);
+          saveLocal();
+          subscribeUserData();
+        }
+        return;
+      }
+
+      db.ref(`posts/${postId}/replies`).push(reply);
+    });
+
+    const incomingRequestsList = document.getElementById("incomingRequestsList");
+    const friendsList = document.getElementById("friendsList");
+    const chatFriendSelect = document.getElementById("chatFriendSelect");
+    const friendFeedback = document.getElementById("friendFeedback");
+
+    function renderFriendsAndRequests() {
+      renderProfile();
+
+      incomingRequestsList.innerHTML = "";
+      if (cloudState.incomingRequests.length === 0) {
+        incomingRequestsList.innerHTML = `<p>${escapeHtml(t("noRequests"))}</p>`;
+      } else {
+        cloudState.incomingRequests.forEach((req) => {
+          const row = document.createElement("div");
+          row.className = "request-row";
+          row.innerHTML = `
+            <span><strong>@${escapeHtml(req.from)}</strong> ${escapeHtml(t("wantsFriend"))}</span>
+            <div class="friend-actions">
+              <button type="button" data-accept-req="${escapeHtml(req.from)}">${escapeHtml(t("accept"))}</button>
+              <button type="button" data-reject-req="${escapeHtml(req.from)}">${escapeHtml(t("reject"))}</button>
+            </div>
+          `;
+          incomingRequestsList.appendChild(row);
+        });
+      }
+
+      const sortedFriends = [...cloudState.friends].sort((a, b) => {
+        const favA = localData.friendMeta[a]?.favorite ? 1 : 0;
+        const favB = localData.friendMeta[b]?.favorite ? 1 : 0;
+        if (favA !== favB) return favB - favA;
+        return a.localeCompare(b);
+      });
+
+      friendsList.innerHTML = "";
+      chatFriendSelect.innerHTML = "";
+
+      if (sortedFriends.length === 0) {
+        friendsList.innerHTML = `<p>${escapeHtml(t("noFriends"))}</p>`;
+        chatFriendSelect.innerHTML = `<option value="">${escapeHtml(t("selectFriendFirst"))}</option>`;
+        activeChatPartner = "";
+        return;
+      }
+
+      if (!activeChatPartner || !sortedFriends.includes(activeChatPartner)) {
+        activeChatPartner = sortedFriends[0];
+      }
+
+      sortedFriends.forEach((friend) => {
+        const meta = localData.friendMeta[friend] || { nickname: "", favorite: false };
+        const row = document.createElement("div");
+        row.className = "friend-row";
+
+        row.innerHTML = `
+          <div>
+            ${meta.favorite ? `<span class="badge-fav">${escapeHtml(t("favBadge"))}</span> ` : ""}
+            <strong>@${escapeHtml(friend)}</strong>
+            ${meta.nickname ? `<span class="nickname-tag"> — ${escapeHtml(t("aliasLabel"))}: "${escapeHtml(meta.nickname)}"</span>` : ""}
+          </div>
+          <div class="friend-actions">
+            <button type="button" class="${meta.favorite ? "fav-active" : ""}" data-fav-friend="${escapeHtml(friend)}">
+              ${escapeHtml(meta.favorite ? t("favBtn") : t("unfavBtn"))}
+            </button>
+            <button type="button" data-nick-friend="${escapeHtml(friend)}">${escapeHtml(t("nickBtn"))}</button>
+            <button type="button" data-open-chat="${escapeHtml(friend)}">${escapeHtml(t("chatBtn"))}</button>
+            <button type="button" data-remove-friend="${escapeHtml(friend)}">${escapeHtml(t("removeBtn"))}</button>
+          </div>
+        `;
+        friendsList.appendChild(row);
+
+        const opt = document.createElement("option");
+        opt.value = friend;
+        opt.textContent = getDisplayLabel(friend);
+        if (friend === activeChatPartner) opt.selected = true;
+        chatFriendSelect.appendChild(opt);
+      });
+    }
+
+    document.getElementById("addFriendForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const input = document.getElementById("friendNameInput");
+      const target = normalizeNick(input.value);
+      const me = getMyNick();
+      input.value = "";
+
+      if (!target) return;
+      if (target === me) {
+        friendFeedback.textContent = t("selfAddErr");
+        return;
+      }
+      if (cloudState.friends.includes(target)) {
+        friendFeedback.textContent = t("alreadyFriend", { nick: target });
+        return;
+      }
+
+      if (!HAS_CLOUD) {
+        const targetUser = ensureLocalUser(target);
+        if (!targetUser.incomingRequests.some((r) => r.from === me)) {
+          targetUser.incomingRequests.push({ from: me, ts: Date.now() });
+          saveLocal();
+        }
+        friendFeedback.textContent = t("reqSentLocal", { nick: target });
+        return;
+      }
+
+      db.ref(`users/${target}/incomingRequests/${me}`).set({
+        from: me,
+        ts: Date.now()
+      });
+      friendFeedback.textContent = t("reqSentCloud", { nick: target });
+    });
+
+    incomingRequestsList.addEventListener("click", (e) => {
+      const acceptBtn = e.target.closest("button[data-accept-req]");
+      const rejectBtn = e.target.closest("button[data-reject-req]");
+      const me = getMyNick();
+
+      if (acceptBtn) {
+        const sender = normalizeNick(acceptBtn.dataset.acceptReq);
+        if (!HAS_CLOUD) {
+          const myUser = ensureLocalUser(me);
+          const otherUser = ensureLocalUser(sender);
+          myUser.incomingRequests = myUser.incomingRequests.filter((r) => r.from !== sender);
+          if (!myUser.friends.includes(sender)) myUser.friends.push(sender);
+          if (!otherUser.friends.includes(me)) otherUser.friends.push(me);
+          saveLocal();
+          subscribeUserData();
+          return;
+        }
+
+        const updates = {};
+        updates[`users/${me}/incomingRequests/${sender}`] = null;
+        updates[`users/${me}/friends/${sender}`] = true;
+        updates[`users/${sender}/friends/${me}`] = true;
+        db.ref().update(updates);
+        return;
+      }
+
+      if (rejectBtn) {
+        const sender = normalizeNick(rejectBtn.dataset.rejectReq);
+        if (!HAS_CLOUD) {
+          const myUser = ensureLocalUser(me);
+          myUser.incomingRequests = myUser.incomingRequests.filter((r) => r.from !== sender);
+          saveLocal();
+          subscribeUserData();
+          return;
+        }
+
+        db.ref(`users/${me}/incomingRequests/${sender}`).remove();
+      }
+    });
+
+    friendsList.addEventListener("click", (e) => {
+      const me = getMyNick();
+
+      const favBtn = e.target.closest("button[data-fav-friend]");
+      if (favBtn) {
+        const friend = normalizeNick(favBtn.dataset.favFriend);
+        const curr = localData.friendMeta[friend] || { nickname: "", favorite: false };
+        localData.friendMeta[friend] = { ...curr, favorite: !curr.favorite };
+        saveLocal();
+        renderFriendsAndRequests();
+        return;
+      }
+
+      const nickBtn = e.target.closest("button[data-nick-friend]");
+      if (nickBtn) {
+        const friend = normalizeNick(nickBtn.dataset.nickFriend);
+        const curr = localData.friendMeta[friend] || { nickname: "", favorite: false };
+        const novoApelido = prompt(t("nickPrompt", { nick: friend }), curr.nickname || "");
+        if (novoApelido === null) return;
+        localData.friendMeta[friend] = { ...curr, nickname: novoApelido.trim() };
+        saveLocal();
+        renderFriendsAndRequests();
+        return;
+      }
+
+      const openBtn = e.target.closest("button[data-open-chat]");
+      if (openBtn) {
+        activeChatPartner = normalizeNick(openBtn.dataset.openChat);
+        document.querySelector('#mainTabsNav button[data-tab="chat"]').click();
+        subscribeChatThread();
+        return;
+      }
+
+      const remBtn = e.target.closest("button[data-remove-friend]");
+      if (remBtn) {
+        const target = normalizeNick(remBtn.dataset.removeFriend);
+        if (!HAS_CLOUD) {
+          const myUser = ensureLocalUser(me);
+          const otherUser = ensureLocalUser(target);
+          myUser.friends = myUser.friends.filter((f) => f !== target);
+          otherUser.friends = otherUser.friends.filter((f) => f !== me);
+          saveLocal();
+          subscribeUserData();
+          return;
+        }
+
+        const updates = {};
+        updates[`users/${me}/friends/${target}`] = null;
+        updates[`users/${target}/friends/${me}`] = null;
+        db.ref().update(updates);
+      }
+    });
+
+    const chatLog = document.getElementById("chatLog");
+
+    function renderChat() {
+      const me = getMyNick();
+      chatLog.innerHTML = "";
+
+      if (!activeChatPartner) {
+        chatLog.innerHTML = `<p>${escapeHtml(t("selectFriendPrompt"))}</p>`;
+        return;
+      }
+
+      if (cloudState.messages.length === 0) {
+        chatLog.innerHTML = `<p>${escapeHtml(t("noMessages", { friend: getDisplayLabel(activeChatPartner) }))}</p>`;
+        return;
+      }
+
+      cloudState.messages.forEach((msg) => {
+        const senderNorm = normalizeNick(msg.sender);
+        const isMine = senderNorm === me;
+        const div = document.createElement("div");
+        div.className = `chat-msg ${isMine ? "outgoing" : "incoming"}`;
+        const label = isMine ? t("youLabel") : getDisplayLabel(activeChatPartner);
+        div.innerHTML = `
+          <div class="chat-sender">${escapeHtml(label)}</div>
+          <div>${escapeHtml(msg.text)}</div>
+        `;
+        chatLog.appendChild(div);
+      });
+
+      chatLog.scrollTop = chatLog.scrollHeight;
+    }
+
+    chatFriendSelect.addEventListener("change", () => {
+      activeChatPartner = normalizeNick(chatFriendSelect.value);
+      subscribeChatThread();
+    });
+
+    document.getElementById("chatForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const me = getMyNick();
+      if (!activeChatPartner) return;
+      const input = document.getElementById("chatMessageInput");
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = "";
+
+      const msgObj = {
+        sender: me,
+        text,
+        ts: Date.now()
+      };
+
+      const tid = getThreadId(me, activeChatPartner);
+
+      if (!HAS_CLOUD) {
+        if (!localData.localChats[tid]) localData.localChats[tid] = [];
+        localData.localChats[tid].push(msgObj);
+        saveLocal();
+        subscribeChatThread();
+        return;
+      }
+
+      db.ref(`chats/${tid}`).push(msgObj);
+    });
+
+    subscribeUserData();
+  </script>
+</body>
+</html>
